@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090910">
+<meta name="description" content="拖动音质滑块，比较同一段音乐从 32 到 320 kbps 的 MP3 和原音。支持本地音频检测，文件保留在你的设备上。">
+<link rel="preload" href="covers/moon-tide.webp" as="image">
+<title>SoundLab · 音质实验室</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath stroke='%23bc9cff' stroke-width='4' stroke-linecap='round' d='M4 17v6m8-13v20m8-26v32m8-25v18m8-12v6'/%3E%3C/svg%3E">
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#090910;--muted:#a09eb4;--accent:#c6a8ff;--line:#ffffff14;--size:clamp(180px,24vh,245px);--sp:clamp(28px,5.5vh,76px);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",Arial,sans-serif;color:#f7f6ff;background:var(--bg)}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse 59% 48% at 50% 25%,#241a3d77,transparent),radial-gradient(ellipse 47% 34% at 50% 83%,#20173840,transparent);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;outline-offset:5px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;background:none;padding:0;transition:color .2s,background .2s,transform .18s,box-shadow .2s;white-space:nowrap;user-select:none}
+button:hover{color:var(--accent)}button:active{transform:scale(.96)}button:focus-visible,input:focus-visible{outline:2px solid var(--accent)}
+button[disabled]{opacity:.5;cursor:default}
+svg{width:20px;height:20px;flex:none}
+header{border-bottom:1px solid #ffffff0e;background:#0c0b140f}
+.headrow,.headrow>*,nav,.controls,.playback,.side,.timeline,.panelTop,.hint,.hint>div,h2,.readout,.modalTop{display:flex;align-items:center}
+.headrow,.controls,.panelTop,.hint,.modalTop{justify-content:space-between}
+.headrow{height:78px;margin:auto;width:90%;max-width:1320px}
+.brand{font-size:23px;letter-spacing:-.9px;font-weight:700;gap:11px}
+.brand svg{width:38px;height:38px}
+.brand span{border-left:1px solid #ffffff35;margin-left:7px;padding-left:18px;line-height:18px;font-size:15px;font-weight:500;color:#bdbaca;letter-spacing:1.2px}
+nav{gap:30px;font-size:14px;color:#cbc9da}nav svg{width:18px}
+.upload{border:1px solid #c9aeff52;background:#b397fe16;color:#d6bcff;padding:0 20px;height:40px;border-radius:30px;font-weight:500}
+.upload:hover,#compare:hover{background:#bc9dff29;color:#e9dfff}
+main{padding:var(--sp) 0 38px}
+.player{text-align:center}
+.scene{height:var(--size);position:relative;isolation:isolate}
+#wave{position:absolute;top:50%;transform:translateY(-50%);left:0;width:100%;height:calc(var(--size) * 1.66);pointer-events:none;z-index:-1}
+.art{width:var(--size);height:var(--size);margin:auto;border-radius:18px;position:relative;box-shadow:0 18px 40px #070512a6,0 0 56px #9e5eff25}
+.art:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px #ffffff21;border-radius:inherit}
+.art img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+h1{font-size:clamp(28px,3.6vh,37px);line-height:1.23;margin:clamp(18px,2.7vh,29px) auto 7px;letter-spacing:-.65px;font-weight:650;max-width:90%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#details{max-width:94%;font-size:14px;line-height:24px;color:var(--muted);gap:8px}
+#details:hover{color:#e0caff}#details svg{width:15px;height:15px}
+#meta{white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.transport{max-width:786px;width:84%;margin:clamp(15px,2.5vh,28px) auto 0}
+.timeline{gap:16px;color:#aca9c1;font-size:13px;font-variant-numeric:tabular-nums}
+input[type=range]{--pct:0%;appearance:none;-webkit-appearance:none;height:26px;background:transparent;min-width:0;width:100%;padding:0;margin:0;display:block;touch-action:pan-y}
+input::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,#cab0ff var(--pct),#383644 var(--pct));border-radius:15px}
+input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:12px;height:12px;margin-top:-4px;background:#efe7ff;border-radius:50%;box-shadow:0 0 10px #b59bff40;transition:scale .15s}
+input::-moz-range-track{height:4px;border-radius:10px;background:linear-gradient(90deg,#cab0ff var(--pct),#383644 var(--pct))}
+input::-moz-range-thumb{background:#efe7ff;border:0;border-radius:50%;width:12px;height:12px}
+input:hover::-webkit-slider-thumb{scale:1.2}
+.controls{margin:clamp(9px,1.6vh,18px) auto 0;padding:0 2px}
+.side{flex:1;gap:25px;color:#bcb9d1;font-size:14px}
+.side button{min-height:40px}.side svg{width:21px;height:21px}
+#loop[aria-pressed=true]{color:var(--accent);filter:drop-shadow(0 0 6px #ab7cff88)}
+.volume{justify-content:flex-end;gap:12px}
+#volume{width:104px;--pct:78%}#volume::-webkit-slider-runnable-track{background:linear-gradient(90deg,#c3bfd4 var(--pct),#393745 var(--pct))}
+#volume::-webkit-slider-thumb{width:11px;height:11px;margin-top:-3.5px}
+.playback{gap:clamp(15px,2.2vw,32px)}
+.playback button{width:42px;height:44px}
+.playback svg{width:24px;height:24px;fill:currentColor;stroke-width:1.8}
+#play{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#e2ceff,#b697ff);color:#171024;box-shadow:0 0 32px #a470ff38}
+#play:hover{box-shadow:0 0 36px #a470ff77;transform:scale(1.05)}
+#play svg{width:27px;height:27px}#play .Play{margin-left:4px}
+.panel{width:90%;max-width:894px;margin:clamp(26px,4.5vh,56px) auto 0;background:linear-gradient(110deg,#191826e6,#151421e6 55%,#1b1728e6);border-radius:23px;border:1px solid #c7baf026;padding:25px 35px 21px;box-shadow:0 18px 55px #0002}
+h2{margin:0;font-size:18px;font-weight:600;gap:11px;letter-spacing:.4px}
+h2 svg{color:#c2a3ff;width:21px;height:21px}
+.readout{gap:6px;color:var(--accent);font-weight:500;height:36px}
+#badge{font-size:12px;color:#d0b7ff;padding:4px 10px;background:#bc92ff1a;border:1px solid #c4a2ff21;line-height:1.3;border-radius:7px;margin-right:7px}
+#number{font-size:30px;line-height:1;font-weight:650;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+#unit{font-size:15px;margin-top:7px}
+.slider{position:relative;margin:14px 20px 0;height:70px}
+.rail{position:absolute;top:19px;left:0;right:0;height:7px;background:#39354a;border-radius:20px}
+#fill{position:absolute;height:100%;border-radius:20px;background:linear-gradient(90deg,#8375ff,#ab86ff 56%,#d2a3ff);box-shadow:0 0 10px #a579ff30}
+#ticks i,#thumb{position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:100%}
+#ticks i{display:block;background:#565169;width:11px;height:11px}
+#ticks i.on{background:#c5aeff}
+#thumb{height:23px;width:23px;background:white;border:3px solid #e9dbff;box-shadow:0 0 0 6px #bf84ff27,0 0 22px #ab62ffd0;transition:box-shadow .15s}
+.slider:hover #thumb{box-shadow:0 0 0 8px #bf84ff26,0 0 25px #ab62ffd0}
+#quality{position:absolute;top:0;left:-12px;width:calc(100% + 24px);height:45px;opacity:0;cursor:grab}
+#quality:active{cursor:grabbing}#quality::-webkit-slider-thumb{width:24px;height:24px}#quality::-moz-range-thumb{width:24px;height:24px}
+.slider:has(:focus-visible){outline:2px solid #be9eef;outline-offset:7px;border-radius:8px}
+#labels button{gap:3px;position:absolute;top:39px;transform:translateX(-50%);font-weight:500;font-size:13px;line-height:25px;color:#a6a1b9}
+#labels .active,#labels button:hover{color:#d2b5ff}
+.hint{border-top:1px solid var(--line);padding-top:17px;margin-top:14px;gap:12px}
+.hint>div{text-wrap:pretty;gap:11px;color:#b0adc4;font-size:14px;line-height:1.7}
+.hint svg{color:#bc9dff;width:18px}
+#compare{font-size:13px;color:#d9c4ff;border:1px solid #c4a5ff37;padding:0 14px;border-radius:10px;background:#c7a4ff0a;height:36px;touch-action:none;-webkit-touch-callout:none}
+#compare.held{background:#cdb3ff;color:#211635}#compare.held svg{color:inherit}
+#toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,15px);max-width:92vw;width:max-content;background:#2b263f;color:#f7edff;border:1px solid #c4a5ff37;border-radius:14px;box-shadow:0 10px 30px #0004;opacity:0;transition:.2s;padding:12px 20px;pointer-events:none;z-index:4;font-size:14px}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+dialog{width:min(460px,92vw);background:#1a1828;border:1px solid #39344b;border-radius:22px;color:inherit;padding:26px;box-shadow:0 20px 100px #0008;max-height:85svh}
+dialog::backdrop{background:#05040bcc;backdrop-filter:blur(8px)}
+.modalTop{margin-bottom:22px}#close{width:30px;height:30px;color:#ccc8de}
+#content{font-size:14px;line-height:1.75;color:#bbb7ce;overflow-wrap:anywhere}
+#content p{margin:6px 0 17px}#content p:last-child{margin-bottom:0}#content b{color:#f2ebff;font-weight:600}
+.song{width:100%;display:flex;gap:14px;margin:5px 0;padding:10px;justify-content:flex-start;text-align:left;border-radius:12px}
+.song:hover,.song.current{background:#b793ff16;color:#d2b5ff}
+.song img{width:52px;height:52px;object-fit:cover;border-radius:8px}.song span{flex:1;overflow:hidden}.song b,.song small{display:block;text-overflow:ellipsis;overflow:hidden}.song small{color:#a39cb7}
+.infoLine{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid #ffffff0f}
+.infoLine b{text-align:right;max-width:70%}#content .note{font-size:13px;margin-top:16px}
+#drop:not([hidden]){position:fixed;inset:15px;border-radius:24px;border:2px dashed var(--accent);background:#120f20ed;display:grid;place-content:center;font-size:19px;pointer-events:none;z-index:6}
+@media(max-height:810px) and (min-width:701px){:root{--size:clamp(150px,23vh,185px);--sp:3.6vh}.headrow{height:67px}.panel{margin-top:3.2vh;padding-top:20px;padding-bottom:17px}.hint{margin-top:8px;padding-top:13px}.slider{margin-top:9px;height:67px}#play{width:58px;height:58px}.transport{margin-top:15px}h1{margin-top:17px}main{padding-bottom:20px}}
+@media(max-width:700px){
+:root{--size:clamp(152px,22.5svh,204px);--sp:clamp(24px,4.5svh,44px)}
+.headrow{height:67px;width:91%}.brand{font-size:20px;gap:7px}.brand svg{width:31px}.brand span,nav span,#list span{display:none}nav{gap:19px}.upload{font-size:13px;height:36px;padding:0 14px;gap:7px}#guide svg{width:20px}
+.art{border-radius:14px}h1{font-size:28px;margin-top:19px}#details{font-size:12px;gap:5px}
+.transport{width:89%;margin-top:14px}.timeline{gap:10px;font-size:12px}.controls{margin-top:10px}.side{gap:13px}.side svg{width:20px}.side button{min-width:25px}.playback{gap:11px}.playback button{width:35px}#play{width:55px;height:55px}.playback svg{width:21px}#play svg{width:24px}.volume{gap:6px}#volume{width:clamp(36px,11vw,70px)}
+.panel{margin-top:clamp(22px,4svh,40px);width:92%;padding:18px 18px 16px;border-radius:19px}h2{font-size:16px;gap:8px}h2 svg{width:18px}#badge{padding:4px 7px;font-size:11px;margin-right:2px}#number{font-size:25px}#unit{font-size:13px}.readout{gap:4px}
+.slider{margin:11px 13px 0;height:61px}.rail{height:6px}#labels button{font-size:12px;top:37px}#labels button span{display:none}#thumb{width:20px;height:20px}
+.hint{padding-top:13px;margin-top:12px;gap:10px}.hint>div{font-size:12px;gap:7px;align-items:flex-start}.hint svg{width:16px;height:20px}#compare{font-size:12px;padding:0 10px;gap:5px}#compare svg{display:none}
+main{padding-bottom:24px}
+}
+@media(max-width:375px){.brand{font-size:18px}nav{gap:13px}.upload{padding:0 10px}.side{gap:5px}.playback{gap:6px}.panel{padding-inline:14px}#badge{display:none}.hint>div svg{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+</style>
+</head>
+<body>
+<header><div class="headrow">
+<div class="brand"><svg viewBox="0 0 42 40" aria-hidden="true"><defs><linearGradient id="logo"><stop stop-color="#9682ff"/><stop offset="1" stop-color="#f1aaff"/></linearGradient></defs><path d="M3 17v6m7-12v18m7-25v32m7-25v18m7-21v24m7-16v8" fill="none" stroke="url(#logo)" stroke-width="4" stroke-linecap="round"/></svg>SoundLab<span>音质实验室</span></div>
+<nav><button id="guide" aria-label="试听指南"><svg class="BookOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>试听指南</span></button><button class="upload" id="upload" title="仅在浏览器本地处理，不会上传到服务器"><svg class="Upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>上传音乐</button></nav>
+</div></header>
+<main>
+<section class="player" aria-label="音乐播放器">
+<div class="scene"><canvas id="wave" aria-hidden="true"></canvas><div class="art"><img id="cover" src="covers/moon-tide.webp" alt="当前曲目封面" draggable="false"></div></div>
+<h1 id="title">Moon Tide</h1>
+<button id="details" title="查看音源信息"><span id="meta">氛围电子   ·   FLAC / 48 kHz / 16 bit</span><svg class="Info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
+<div class="transport">
+<div class="timeline"><time id="elapsed">00:00</time><input id="seek" type="range" aria-label="播放进度" min="0" max="60" value="0" step=".01"><time id="duration">01:00</time></div>
+<div class="controls">
+<div class="side"><button id="list" title="选择试听曲目"><svg class="ListMusic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 5H3"/><path d="M11 12H3"/><path d="M11 19H3"/><path d="M21 16V5"/><circle cx="18" cy="16" r="3"/></svg><span>试听曲目</span></button><button id="loop" aria-label="单曲循环" title="单曲循环" aria-pressed="false"><svg class="Repeat1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/><path d="M11 10h1v4"/></svg></button></div>
+<div class="playback"><button id="prev" aria-label="上一首" title="上一首"><svg class="SkipBack" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z"/><path d="M3 20V4"/></svg></button><button id="play" aria-label="播放" title="播放（空格）"><svg class="Play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg></button><button id="next" aria-label="下一首" title="下一首"><svg class="SkipForward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v16"/><path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z"/></svg></button></div>
+<div class="side volume"><button id="mute" aria-label="静音" title="静音"><svg class="Volume2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg></button><input id="volume" type="range" aria-label="音量" max="1" min="0" value=".78" step=".01"></div>
+</div>
+</div>
+</section>
+<section class="panel" aria-label="音质控制">
+<div class="panelTop"><h2><svg class="SlidersHorizontal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></svg>音质调节</h2><div class="readout" aria-live="polite"><span id="badge"></span><strong id="number"></strong><span id="unit"></span></div></div>
+<div class="slider">
+<div class="rail"><div id="fill"></div><div id="ticks"></div><div id="thumb"></div></div>
+<input id="quality" type="range" aria-label="试听音质" min="0" max="5" step="1" value="4">
+<div id="labels"></div>
+</div>
+<div class="hint"><div><svg class="Headphones" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg><span id="tip"></span></div><button id="compare"><svg class="AudioLines" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg><span>按住听原音</span></button></div>
+</section>
+</main>
+<div role="status" id="toast"></div>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="modalTop"><h2 id="modalTitle"></h2><button id="close" aria-label="关闭"><svg class="X" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div id="content"></div></dialog>
+<input type="file" id="file" hidden accept="audio/*,.flac,.ogg,.m4a,.wav,.mp3,.aac,.opus,.aif,.aiff">
+<div id="drop" hidden>松开以载入本地音乐</div>
+<script id="songs" type="application/json">[{"name":"Moon Tide","style":"氛围电子","duration":60,"img":"covers/moon-tide.webp","format":"FLAC","kbps":794,"rate":48000,"channels":2,"bits":16,"lossless":true,"song":"music/moon-tide.flac"},{"name":"Amber Hour","style":"钢琴爵士","duration":48,"img":"covers/amber-hour.webp","format":"FLAC","kbps":770,"rate":48000,"channels":2,"bits":16,"lossless":true,"song":"music/amber-hour.flac"},{"name":"Into the Mist","style":"吉他与弦乐","duration":54,"img":"covers/into-the-mist.webp","format":"FLAC","kbps":723,"rate":48000,"channels":2,"bits":16,"lossless":true,"song":"music/into-the-mist.flac"}]</script>
+<script src="player.js" defer></script>
+</body>
+</html>
+
+<!--
+LAME MP3 encoder, LGPL, https://lame.sourceforge.io/ ; WebAssembly build https://github.com/arseneyr/wasm-media-encoders (0.7.0).
+lucide
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+- --
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+music-metadata
+The MIT License (MIT)
+
+Copyright © 2026 Borewit
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+wasm-media-encoders
+MIT License
+
+Copyright (c) 2020-2024 arseneyr
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+strtok3
+MIT License
+
+Copyright © 2026 Borewit
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+token-types
+The MIT License (MIT)
+
+Copyright © 2026 Borewit
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+@tokenizer/token
+MIT License
+
+Copyright (c) 2020-2026 Borewit
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+@borewit/text-codec
+The MIT License (MIT)
+
+Copyright © 2025 Borewit
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+media-typer
+(The MIT License)
+
+Copyright (c) 2014-2017 Douglas Christopher Wilson
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+'Software'), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+ieee754
+Copyright 2008 Fair Oaks Labs, Inc.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+@swc/helpers
+                              Apache License
+                        Version 2.0, January 2004
+                     http://www.apache.org/licenses/
+
+TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+1. Definitions.
+
+   "License" shall mean the terms and conditions for use, reproduction,
+   and distribution as defined by Sections 1 through 9 of this document.
+
+   "Licensor" shall mean the copyright owner or entity authorized by
+   the copyright owner that is granting the License.
+
+   "Legal Entity" shall mean the union of the acting entity and all
+   other entities that control, are controlled by, or are under common
+   control with that entity. For the purposes of this definition,
+   "control" means (i) the power, direct or indirect, to cause the
+   direction or management of such entity, whether by contract or
+   otherwise, or (ii) ownership of fifty percent (50%) or more of the
+   outstanding shares, or (iii) beneficial ownership of such entity.
+
+   "You" (or "Your") shall mean an individual or Legal Entity
+   exercising permissions granted by this License.
+
+   "Source" form shall mean the preferred form for making modifications,
+   including but not limited to software source code, documentation
+   source, and configuration files.
+
+   "Object" form shall mean any form resulting from mechanical
+   transformation or translation of a Source form, including but
+   not limited to compiled object code, generated documentation,
+   and conversions to other media types.
+
+   "Work" shall mean the work of authorship, whether in Source or
+   Object form, made available under the License, as indicated by a
+   copyright notice that is included in or attached to the work
+   (an example is provided in the Appendix below).
+
+   "Derivative Works" shall mean any work, whether in Source or Object
+   form, that is based on (or derived from) the Work and for which the
+   editorial revisions, annotations, elaborations, or other modifications
+   represent, as a whole, an original work of authorship. For the purposes
+   of this License, Derivative Works shall not include works that remain
+   separable from, or merely link (or bind by name) to the interfaces of,
+   the Work and Derivative Works thereof.
+
+   "Contribution" shall mean any work of authorship, including
+   the original version of the Work and any modifications or additions
+   to that Work or Derivative Works thereof, that is intentionally
+   submitted to Licensor for inclusion in the Work by the copyright owner
+   or by an individual or Legal Entity authorized to submit on behalf of
+   the copyright owner. For the purposes of this definition, "submitted"
+   means any form of electronic, verbal, or written communication sent
+   to the Licensor or its representatives, including but not limited to
+   communication on electronic mailing lists, source code control systems,
+   and issue tracking systems that are managed by, or on behalf of, the
+   Licensor for the purpose of discussing and improving the Work, but
+   excluding communication that is conspicuously marked or otherwise
+   designated in writing by the copyright owner as "Not a Contribution."
+
+   "Contributor" shall mean Licensor and any individual or Legal Entity
+   on behalf of whom a Contribution has been received by Licensor and
+   subsequently incorporated within the Work.
+
+2. Grant of Copyright License. Subject to the terms and conditions of
+   this License, each Contributor hereby grants to You a perpetual,
+   worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+   copyright license to reproduce, prepare Derivative Works of,
+   publicly display, publicly perform, sublicense, and distribute the
+   Work and such Derivative Works in Source or Object form.
+
+3. Grant of Patent License. Subject to the terms and conditions of
+   this License, each Contributor hereby grants to You a perpetual,
+   worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+   (except as stated in this section) patent license to make, have made,
+   use, offer to sell, sell, import, and otherwise transfer the Work,
+   where such license applies only to those patent claims licensable
+   by such Contributor that are necessarily infringed by their
+   Contribution(s) alone or by combination of their Contribution(s)
+   with the Work to which such Contribution(s) was submitted. If You
+   institute patent litigation against any entity (including a
+   cross-claim or counterclaim in a lawsuit) alleging that the Work
+   or a Contribution incorporated within the Work constitutes direct
+   or contributory patent infringement, then any patent licenses
+   granted to You under this License for that Work shall terminate
+   as of the date such litigation is filed.
+
+4. Redistribution. You may reproduce and distribute copies of the
+   Work or Derivative Works thereof in any medium, with or without
+   modifications, and in Source or Object form, provided that You
+   meet the following conditions:
+
+   (a) You must give any other recipients of the Work or
+       Derivative Works a copy of this License; and
+
+   (b) You must cause any modified files to carry prominent notices
+       stating that You changed the files; and
+
+   (c) You must retain, in the Source form of any Derivative Works
+       that You distribute, all copyright, patent, trademark, and
+       attribution notices from the Source form of the Work,
+       excluding those notices that do not pertain to any part of
+       the Derivative Works; and
+
+   (d) If the Work includes a "NOTICE" text file as part of its
+       distribution, then any Derivative Works that You distribute must
+       include a readable copy of the attribution notices contained
+       within such NOTICE file, excluding those notices that do not
+       pertain to any part of the Derivative Works, in at least one
+       of the following places: within a NOTICE text file distributed
+       as part of the Derivative Works; within the Source form or
+       documentation, if provided along with the Derivative Works; or,
+       within a display generated by the Derivative Works, if and
+       wherever such third-party notices normally appear. The contents
+       of the NOTICE file are for informational purposes only and
+       do not modify the License. You may add Your own attribution
+       notices within Derivative Works that You distribute, alongside
+       or as an addendum to the NOTICE text from the Work, provided
+       that such additional attribution notices cannot be construed
+       as modifying the License.
+
+   You may add Your own copyright statement to Your modifications and
+   may provide additional or different license terms and conditions
+   for use, reproduction, or distribution of Your modifications, or
+   for any such Derivative Works as a whole, provided Your use,
+   reproduction, and distribution of the Work otherwise complies with
+   the conditions stated in this License.
+
+5. Submission of Contributions. Unless You explicitly state otherwise,
+   any Contribution intentionally submitted for inclusion in the Work
+   by You to the Licensor shall be under the terms and conditions of
+   this License, without any additional terms or conditions.
+   Notwithstanding the above, nothing herein shall supersede or modify
+   the terms of any separate license agreement you may have executed
+   with Licensor regarding such Contributions.
+
+6. Trademarks. This License does not grant permission to use the trade
+   names, trademarks, service marks, or product names of the Licensor,
+   except as required for reasonable and customary use in describing the
+   origin of the Work and reproducing the content of the NOTICE file.
+
+7. Disclaimer of Warranty. Unless required by applicable law or
+   agreed to in writing, Licensor provides the Work (and each
+   Contributor provides its Contributions) on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+   implied, including, without limitation, any warranties or conditions
+   of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+   PARTICULAR PURPOSE. You are solely responsible for determining the
+   appropriateness of using or redistributing the Work and assume any
+   risks associated with Your exercise of permissions under this License.
+
+8. Limitation of Liability. In no event and under no legal theory,
+   whether in tort (including negligence), contract, or otherwise,
+   unless required by applicable law (such as deliberate and grossly
+   negligent acts) or agreed to in writing, shall any Contributor be
+   liable to You for damages, including any direct, indirect, special,
+   incidental, or consequential damages of any character arising as a
+   result of this License or out of the use or inability to use the
+   Work (including but not limited to damages for loss of goodwill,
+   work stoppage, computer failure or malfunction, or any and all
+   other commercial damages or losses), even if such Contributor
+   has been advised of the possibility of such damages.
+
+9. Accepting Warranty or Additional Liability. While redistributing
+   the Work or Derivative Works thereof, You may choose to offer,
+   and charge a fee for, acceptance of support, warranty, indemnity,
+   or other liability obligations and/or rights consistent with this
+   License. However, in accepting such obligations, You may act only
+   on Your own behalf and on Your sole responsibility, not on behalf
+   of any other Contributor, and only if You agree to indemnify,
+   defend, and hold each Contributor harmless for any liability
+   incurred by, or claims asserted against, such Contributor by reason
+   of your accepting any such warranty or additional liability.
+
+END OF TERMS AND CONDITIONS
+
+APPENDIX: How to apply the Apache License to your work.
+
+   To apply the Apache License to your work, attach the following
+   boilerplate notice, with the fields enclosed by brackets "[]"
+   replaced with your own identifying information. (Don't include
+   the brackets!)  The text should be enclosed in the appropriate
+   comment syntax for the file format. We also recommend that a
+   file or class name and description of purpose be included on the
+   same "printed page" as the copyright notice for easier
+   identification within third-party archives.
+
+Copyright 2024 SWC contributors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+	http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+win-guid
+The MIT License (MIT)
+
+Copyright © 2026 Borewit
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+-->
