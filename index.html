@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090910">
 <meta name="description" content="独立调整码率、采样率和位深，对照实时频谱试听音乐。提供原生 96 kHz / 24 bit 试听曲，支持本地文件夹批量导入与音频检测。">
-<title>SoundLab · 音质实验室</title>
+<title>听听差别 · 音质对比</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath stroke='%23bc9cff' stroke-width='4' stroke-linecap='round' d='M4 17v6m8-13v20m8-26v32m8-25v18m8-12v6'/%3E%3C/svg%3E">
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#090910;--muted:#a09eb4;--accent:#c6a8ff;--line:#ffffff14;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",Arial,sans-serif;color:#f7f6ff;background:var(--bg)}
@@ -19,10 +19,14 @@ header{border-bottom:1px solid #ffffff0e;background:#0c0b140f}
 .headrow,.headrow>*,nav,.controls,.playback,.side,.timeline,.panelTop,.hint,.hint>div,h2,.readout,.modalTop{display:flex;align-items:center}
 .headrow,.controls,.panelTop,.hint,.modalTop{justify-content:space-between}
 .headrow{height:78px;margin:auto;width:90%;max-width:1320px}
-.brand{font-size:23px;letter-spacing:-.9px;font-weight:700;gap:11px}
+.brand{font-size:23px;letter-spacing:1px;font-weight:700;gap:10px;white-space:nowrap}
 .brand svg{width:38px;height:38px}
-.brand span{border-left:1px solid #ffffff35;margin-left:7px;padding-left:18px;line-height:18px;font-size:15px;font-weight:500;color:#bdbaca;letter-spacing:1.2px}
-nav{gap:30px;font-size:14px;color:#cbc9da}nav svg{width:18px}
+#repo{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;color:inherit;text-decoration:none;outline-offset:3px;border-radius:5px;transition:color .2s}
+#repo:hover{color:var(--accent)}#repo:focus-visible{outline:2px solid var(--accent)}
+#repo svg{width:19px;height:19px}
+@media(max-width:1160px){#repo span{display:none}}
+@media(max-width:1020px){#guide span{display:none}}
+nav{gap:24px;font-size:14px;color:#cbc9da}nav svg{width:18px}
 .upload{border:1px solid #c9aeff52;background:#b397fe16;color:#d6bcff;padding:0 20px;height:40px;border-radius:30px;font-weight:500}
 .upload:hover,#compare:hover{background:#bc9dff29;color:#e9dfff}
 main{padding:clamp(21px,3.8vh,48px) 0 25px}
@@ -93,7 +97,7 @@ dialog::backdrop{background:#05040bcc;backdrop-filter:blur(8px)}
 @media(max-height:810px) and (min-width:701px){.headrow{height:67px}.panel{margin-top:3.2vh;padding-top:20px;padding-bottom:17px}.hint{margin-top:8px;padding-top:13px}.slider{margin-top:9px;height:67px}#play{width:58px;height:58px}.transport{margin-top:15px}h1{margin-top:17px}main{padding-bottom:20px}}
 @media(max-width:700px){
 
-.headrow{height:67px;width:91%}.brand{font-size:20px;gap:7px}.brand svg{width:31px}.brand span,nav span,#list span{display:none}nav{gap:19px}.upload{font-size:13px;height:36px;padding:0 14px;gap:7px}#guide svg{width:20px}
+.headrow{height:67px;width:91%}.brand{font-size:20px;gap:7px}.brand svg{width:31px}nav span,#list span{display:none}nav{gap:19px}.upload{font-size:13px;height:36px;padding:0 14px;gap:7px}#guide svg{width:20px}
 .transport{width:89%;margin-top:14px}.timeline{gap:10px;font-size:12px}.controls{margin-top:10px}.side{gap:13px}.side svg{width:20px}.side button{min-width:25px}.playback{gap:11px}.playback button{width:35px}#play{width:55px;height:55px}.playback svg{width:21px}#play svg{width:24px}.volume{gap:6px}#volume{width:clamp(36px,11vw,70px)}
 .panel{margin-top:clamp(22px,4svh,40px);width:92%;padding:18px 18px 16px;border-radius:19px}h2{font-size:16px;gap:8px}h2 svg{width:18px}#badge{padding:4px 7px;font-size:11px;margin-right:2px}#number{font-size:25px}#unit{font-size:13px}.readout{gap:4px}
 .slider{margin:11px 13px 0;height:61px}.rail{height:6px}.labels button{font-size:12px;top:37px}.labels button span{display:none}.thumb{width:20px;height:20px}
@@ -135,7 +139,7 @@ main{padding-bottom:24px}
 .modes svg{width:16px;height:16px}
 .modes button[aria-pressed=true]{color:#ddcaff;background:#352a51;box-shadow:inset 0 0 0 1px #d2aaff22}
 [hidden]{display:none!important}
-@media(max-width:1160px){.modes button{padding:0 13px}.brand span{display:none}.graphTitle:after{display:none}#legend small{display:none}}
+@media(max-width:1160px){.modes button{padding:0 13px}.graphTitle:after{display:none}#legend small{display:none}}
 @media(max-width:930px){.modes button{font-size:13px;padding:0 12px}.modes svg,nav span{display:none}nav{gap:16px}.headrow{width:93%}}
 @media(max-width:790px){
 .headrow{margin-bottom:48px}.modes{bottom:-43px;width:min(100%,438px);justify-content:space-between;padding:3px}.modes button{flex:1;font-size:13px;line-height:31px;padding:0 5px}.modes svg{display:block;width:15px}.modes button{gap:5px}
@@ -307,13 +311,16 @@ main{padding-top:12px}
 @media(max-width:360px){.knobRow label{width:44px;font-size:12px}.panel{padding-inline:12px}.knobRow .labels button{font-size:10px}.knobRow .slider{margin-right:8px}}
 
 
+
+@media(max-width:930px){.headrow nav{gap:8px}#repo,#guide{min-width:38px;height:40px}.upload{margin-left:4px}}
+@media(max-width:360px){.headrow nav{gap:0}.brand{letter-spacing:0}.brand svg{width:26px}.upload{padding-inline:9px}}
 </style>
 </head>
 <body>
 <header><div class="headrow">
-<div class="brand"><svg viewBox="0 0 42 40" aria-hidden="true"><defs><linearGradient id="logo"><stop stop-color="#9682ff"/><stop offset="1" stop-color="#f1aaff"/></linearGradient></defs><path d="M3 17v6m7-12v18m7-25v32m7-25v18m7-21v24m7-16v8" fill="none" stroke="url(#logo)" stroke-width="4" stroke-linecap="round"/></svg>SoundLab<span>音质实验室</span></div>
+<div class="brand"><svg viewBox="0 0 42 40" aria-hidden="true"><defs><linearGradient id="logo"><stop stop-color="#9682ff"/><stop offset="1" stop-color="#f1aaff"/></linearGradient></defs><path d="M3 17v6m7-12v18m7-25v32m7-25v18m7-21v24m7-16v8" fill="none" stroke="url(#logo)" stroke-width="4" stroke-linecap="round"/></svg>听听差别</div>
 <div class="modes" role="group" aria-label="试听模式"><button id="normal" aria-pressed="true"><svg class="ChartSpline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16c.5-2 1.5-7 4-7 2 0 2 3 4 3 2.5 0 4.5-5 5-7"/></svg>频谱对比</button><button id="delta" aria-pressed="false"><svg class="AudioLines" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg>差异试听</button><button id="abx" aria-haspopup="dialog"><svg class="Headphones" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>ABX 盲测</button></div>
-<nav><button id="guide" aria-label="试听指南"><svg class="BookOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>试听指南</span></button><button class="upload" id="upload" title="批量选择本地音乐或下载文件夹"><svg class="FolderOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>导入音乐</button></nav>
+<nav><a id="repo" href="https://github.com/POLARXSSS/soundlab" target="_blank" rel="noopener noreferrer" aria-label="在新标签页打开 GitHub 仓库" title="打开 GitHub 仓库"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.754-1.335-1.754-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.494.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>GitHub</span></a><button id="guide" aria-label="试听指南"><svg class="BookOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>试听指南</span></button><button class="upload" id="upload" title="批量选择本地音乐或下载文件夹"><svg class="FolderOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>导入音乐</button></nav>
 </div></header>
 <main>
 <section class="player" aria-label="音乐播放器">
@@ -346,7 +353,7 @@ main{padding-top:12px}
 <input type="file" id="folder" hidden webkitdirectory multiple>
 <div id="drop" hidden>松开以导入音乐或文件夹</div>
 <script id="songs" type="application/json">[{"name":"Moon Tide","style":"氛围电子","duration":60,"img":"covers/moon-tide.webp","format":"FLAC","kbps":794,"rate":48000,"channels":2,"bits":16,"hires":false,"lossless":true,"song":"music/moon-tide/"},{"name":"Amber Hour","style":"钢琴爵士","duration":48,"img":"covers/amber-hour.webp","format":"FLAC","kbps":770,"rate":48000,"channels":2,"bits":16,"hires":false,"lossless":true,"song":"music/amber-hour/"},{"name":"Into the Mist","style":"吉他与弦乐","duration":54,"img":"covers/into-the-mist.webp","format":"FLAC","kbps":723,"rate":48000,"channels":2,"bits":16,"hires":false,"lossless":true,"song":"music/into-the-mist/"},{"name":"Glass Harbor","style":"原生合成","duration":30,"img":"","format":"FLAC","kbps":2470,"rate":96000,"channels":2,"bits":24,"hires":true,"lossless":true,"song":"music/glass-harbor/"}]</script>
-<script src="player-8bac728761.js" defer></script>
+<script src="player-a97c998210.js" defer></script>
 </body>
 </html>
 
