@@ -5,11 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090910">
 <meta name="description" content="拖动音质滑块，比较同一段音乐从 32 到 320 kbps 的 MP3 和原音。支持本地音频检测，文件保留在你的设备上。">
-<link rel="preload" href="covers/moon-tide.webp" as="image">
 <title>SoundLab · 音质实验室</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath stroke='%23bc9cff' stroke-width='4' stroke-linecap='round' d='M4 17v6m8-13v20m8-26v32m8-25v18m8-12v6'/%3E%3C/svg%3E">
 <style>*{box-sizing:border-box}
-:root{color-scheme:dark;--bg:#090910;--muted:#a09eb4;--accent:#c6a8ff;--line:#ffffff14;--size:clamp(180px,24vh,245px);--sp:clamp(28px,5.5vh,76px);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",Arial,sans-serif;color:#f7f6ff;background:var(--bg)}
+:root{color-scheme:dark;--bg:#090910;--muted:#a09eb4;--accent:#c6a8ff;--line:#ffffff14;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",Arial,sans-serif;color:#f7f6ff;background:var(--bg)}
 body{margin:0;min-height:100svh;background:radial-gradient(ellipse 59% 48% at 50% 25%,#241a3d77,transparent),radial-gradient(ellipse 47% 34% at 50% 83%,#20173840,transparent);overflow-x:hidden;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;outline-offset:5px}
 button{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;background:none;padding:0;transition:color .2s,background .2s,transform .18s,box-shadow .2s;white-space:nowrap;user-select:none}
@@ -26,18 +25,13 @@ header{border-bottom:1px solid #ffffff0e;background:#0c0b140f}
 nav{gap:30px;font-size:14px;color:#cbc9da}nav svg{width:18px}
 .upload{border:1px solid #c9aeff52;background:#b397fe16;color:#d6bcff;padding:0 20px;height:40px;border-radius:30px;font-weight:500}
 .upload:hover,#compare:hover{background:#bc9dff29;color:#e9dfff}
-main{padding:var(--sp) 0 38px}
+main{padding:clamp(21px,3.8vh,48px) 0 25px}
 .player{text-align:center}
-.scene{height:var(--size);position:relative;isolation:isolate}
-#wave{position:absolute;top:50%;transform:translateY(-50%);left:0;width:100%;height:calc(var(--size) * 1.66);pointer-events:none;z-index:-1}
-.art{width:var(--size);height:var(--size);margin:auto;border-radius:18px;position:relative;box-shadow:0 18px 40px #070512a6,0 0 56px #9e5eff25}
-.art:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px #ffffff21;border-radius:inherit}
-.art img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
-h1{font-size:clamp(28px,3.6vh,37px);line-height:1.23;margin:clamp(18px,2.7vh,29px) auto 7px;letter-spacing:-.65px;font-weight:650;max-width:90%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+h1{font-size:clamp(28px,3.6vh,37px);line-height:1.23;margin:clamp(11px,2vh,22px) auto 5px;letter-spacing:-.65px;font-weight:650;max-width:90%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 #details{max-width:94%;font-size:14px;line-height:24px;color:var(--muted);gap:8px}
 #details:hover{color:#e0caff}#details svg{width:15px;height:15px}
 #meta{white-space:pre;overflow:hidden;text-overflow:ellipsis}
-.transport{max-width:786px;width:84%;margin:clamp(15px,2.5vh,28px) auto 0}
+.transport{max-width:786px;width:84%;margin:clamp(11px,1.7vh,22px) auto 0}
 .timeline{gap:16px;color:#aca9c1;font-size:13px;font-variant-numeric:tabular-nums}
 input[type=range]{--pct:0%;appearance:none;-webkit-appearance:none;height:26px;background:transparent;min-width:0;width:100%;padding:0;margin:0;display:block;touch-action:pan-y}
 input::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,#cab0ff var(--pct),#383644 var(--pct));border-radius:15px}
@@ -58,7 +52,7 @@ input:hover::-webkit-slider-thumb{scale:1.2}
 #play{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#e2ceff,#b697ff);color:#171024;box-shadow:0 0 32px #a470ff38}
 #play:hover{box-shadow:0 0 36px #a470ff77;transform:scale(1.05)}
 #play svg{width:27px;height:27px}#play .Play{margin-left:4px}
-.panel{width:90%;max-width:894px;margin:clamp(26px,4.5vh,56px) auto 0;background:linear-gradient(110deg,#191826e6,#151421e6 55%,#1b1728e6);border-radius:23px;border:1px solid #c7baf026;padding:25px 35px 21px;box-shadow:0 18px 55px #0002}
+.panel{width:90%;max-width:894px;margin:clamp(22px,3.6vh,46px) auto 0;background:linear-gradient(110deg,#191826e6,#151421e6 55%,#1b1728e6);border-radius:23px;border:1px solid #c7baf026;padding:25px 35px 21px;box-shadow:0 18px 55px #0002}
 h2{margin:0;font-size:18px;font-weight:600;gap:11px;letter-spacing:.4px}
 h2 svg{color:#c2a3ff;width:21px;height:21px}
 .readout{gap:6px;color:var(--accent);font-weight:500;height:36px}
@@ -96,11 +90,10 @@ dialog::backdrop{background:#05040bcc;backdrop-filter:blur(8px)}
 .infoLine{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid #ffffff0f}
 .infoLine b{text-align:right;max-width:70%}#content .note{font-size:13px;margin-top:16px}
 #drop:not([hidden]){position:fixed;inset:15px;border-radius:24px;border:2px dashed var(--accent);background:#120f20ed;display:grid;place-content:center;font-size:19px;pointer-events:none;z-index:6}
-@media(max-height:810px) and (min-width:701px){:root{--size:clamp(150px,23vh,185px);--sp:3.6vh}.headrow{height:67px}.panel{margin-top:3.2vh;padding-top:20px;padding-bottom:17px}.hint{margin-top:8px;padding-top:13px}.slider{margin-top:9px;height:67px}#play{width:58px;height:58px}.transport{margin-top:15px}h1{margin-top:17px}main{padding-bottom:20px}}
+@media(max-height:810px) and (min-width:701px){.headrow{height:67px}.panel{margin-top:3.2vh;padding-top:20px;padding-bottom:17px}.hint{margin-top:8px;padding-top:13px}.slider{margin-top:9px;height:67px}#play{width:58px;height:58px}.transport{margin-top:15px}h1{margin-top:17px}main{padding-bottom:20px}}
 @media(max-width:700px){
-:root{--size:clamp(152px,22.5svh,204px);--sp:clamp(24px,4.5svh,44px)}
+
 .headrow{height:67px;width:91%}.brand{font-size:20px;gap:7px}.brand svg{width:31px}.brand span,nav span,#list span{display:none}nav{gap:19px}.upload{font-size:13px;height:36px;padding:0 14px;gap:7px}#guide svg{width:20px}
-.art{border-radius:14px}h1{font-size:28px;margin-top:19px}#details{font-size:12px;gap:5px}
 .transport{width:89%;margin-top:14px}.timeline{gap:10px;font-size:12px}.controls{margin-top:10px}.side{gap:13px}.side svg{width:20px}.side button{min-width:25px}.playback{gap:11px}.playback button{width:35px}#play{width:55px;height:55px}.playback svg{width:21px}#play svg{width:24px}.volume{gap:6px}#volume{width:clamp(36px,11vw,70px)}
 .panel{margin-top:clamp(22px,4svh,40px);width:92%;padding:18px 18px 16px;border-radius:19px}h2{font-size:16px;gap:8px}h2 svg{width:18px}#badge{padding:4px 7px;font-size:11px;margin-right:2px}#number{font-size:25px}#unit{font-size:13px}.readout{gap:4px}
 .slider{margin:11px 13px 0;height:61px}.rail{height:6px}#labels button{font-size:12px;top:37px}#labels button span{display:none}#thumb{width:20px;height:20px}
@@ -110,16 +103,105 @@ main{padding-bottom:24px}
 @media(max-width:375px){.brand{font-size:18px}nav{gap:13px}.upload{padding:0 10px}.side{gap:5px}.playback{gap:6px}.panel{padding-inline:14px}#badge{display:none}.hint>div svg{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
+
+
+.scene{width:min(92%,1080px);margin:auto;position:relative}
+.graphHead,.graphTitle,#legend,#legend button,.modes,.modes button,#graphState{display:flex;align-items:center}
+.graphHead{justify-content:space-between;gap:12px;margin:0 12px 9px 6px}
+.graphTitle{font-weight:600;font-size:16px;gap:9px;white-space:nowrap}
+.graphTitle svg{color:var(--accent);width:19px}
+#graphState{font-weight:400;font-size:12px;color:var(--muted);padding-left:4px;gap:6px}
+#graphState:before{content:"";height:5px;width:5px;background:currentColor;border-radius:50%}
+#graphState.live{color:#86d9bf}
+#legend{gap:clamp(7px,1.5vw,22px);font-variant-numeric:tabular-nums}
+#legend button{gap:5px;min-height:30px;color:#a09bb2;font-size:13px}
+#legend small{font-size:11px}
+#legend button[aria-pressed=true],#legend button:hover{color:var(--tone);text-shadow:0 0 14px color-mix(in srgb,var(--tone) 38%,transparent)}
+#legend i,#probe i{width:15px;height:2px;background:var(--tone);border-radius:4px;opacity:.62}
+#legend button[aria-pressed=true] i{opacity:1;height:3px;box-shadow:0 0 9px var(--tone)}
+.plot{position:relative}
+#wave{width:100%;display:block;touch-action:pan-y;cursor:crosshair;height:clamp(184px,26vh,330px)}
+#probe{pointer-events:none;position:absolute;top:4px;background:#12111ff2;border:1px solid #ffffff20;box-shadow:0 5px 20px #0004;padding:10px 12px;border-radius:10px;text-align:left;font-size:11.5px;width:142px;line-height:1.6;font-variant-numeric:tabular-nums}
+#probe b{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+#probe b:after{content:'dBFS';font-weight:400;color:#a8a4ba;font-size:10px}
+#probe div{display:flex;justify-content:space-between;color:#bab5cc}
+#probe div.chosen{color:var(--tone);font-weight:bold}
+#probe i{display:inline-block;width:9px;vertical-align:middle;margin-right:6px;opacity:1}
+.graphTitle:after{content:"dBFS / Hz";font-size:11px;letter-spacing:.3px;font-weight:400;color:#938fa7;border-left:1px solid #ffffff25;padding-left:12px;margin-left:3px}
+.headrow{position:relative}
+.modes{position:absolute;left:50%;transform:translateX(-50%);padding:4px;background:#171624;border:1px solid #ffffff0f;border-radius:28px;gap:2px}
+.modes button{padding:0 19px;gap:7px;border-radius:22px;color:#aaa6bd;font-size:14px;line-height:34px}
+.modes button:hover{color:#eee}
+.modes svg{width:16px;height:16px}
+.modes button[aria-pressed=true]{color:#ddcaff;background:#352a51;box-shadow:inset 0 0 0 1px #d2aaff22}
+[hidden]{display:none!important}
+@media(max-width:1160px){.modes button{padding:0 13px}.brand span{display:none}.graphTitle:after{display:none}#legend small{display:none}}
+@media(max-width:930px){.modes button{font-size:13px;padding:0 12px}.modes svg,nav span{display:none}nav{gap:16px}.headrow{width:93%}}
+@media(max-width:790px){
+.headrow{margin-bottom:48px}.modes{bottom:-43px;width:min(100%,438px);justify-content:space-between;padding:3px}.modes button{flex:1;font-size:13px;line-height:31px;padding:0 5px}.modes svg{display:block;width:15px}.modes button{gap:5px}
+.graphHead{margin:0 3px 3px;gap:2px}.graphTitle{font-size:14px;justify-content:space-between;gap:6px}.graphTitle:after{display:block;font-size:10px;order:1}
+#graphState{margin-left:auto;order:2;font-size:11px}
+#legend{justify-content:space-between;gap:8px}#legend button{font-size:12px}#legend i{width:11px}
+#wave{height:clamp(168px,22svh,215px)}
+h1{font-size:25px;margin-top:13px}#details{font-size:12px;gap:5px}#meta{white-space:nowrap}
+main{padding-top:17px}.scene{width:92%}.panel{margin-top:20px}
+}
+@media(max-width:660px){.graphHead{display:block}.graphTitle{margin-bottom:5px}.graphTitle svg{width:16px}}
+@media(max-width:360px){.modes svg{display:none}#legend button{gap:3px}}
+@media(max-height:810px) and (min-width:791px){main{padding-top:19px}.graphHead{margin-bottom:4px}#wave{height:clamp(155px,24vh,198px)}h1{margin-top:12px}.transport{margin-top:11px}}
+@media(max-height:730px) and (max-width:790px){.panel{margin-top:12px}.transport{margin-top:3px}.controls{margin-top:3px}#wave{height:146px}h1{margin-top:7px}main{padding-top:12px}}
+
+
+#test{width:min(478px,94vw);background:linear-gradient(155deg,#221f35,#14121f 75%);border-radius:23px;padding:26px 28px;max-height:94svh}
+#test::backdrop{background:#080710f7;backdrop-filter:blur(24px)}
+#test .modalTop{margin-bottom:7px}
+#exitTest{width:32px;height:32px;color:#bab5ce}
+#trial{font-size:14px;line-height:1.7;color:#bbb8d0}
+#trial h3{font-size:18px;line-height:1.5;color:#faf7ff;margin:20px 0 10px}
+#trial p{margin:9px 0}
+#trial .excerpt{color:#a59aba;font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#trial .small{color:#a39db7;font-size:13px;margin:16px 0 0}
+.pair,.answers,.steps,.roundLabel,.samples,.abVolume{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.pair,.roundLabel{margin-top:22px}
+.pair label{flex:1;font-size:13px;min-width:0}
+#test select{font:inherit;font-size:15px;background:#28253b;color:#f8f3ff;border:1px solid #ffffff1f;padding:12px 10px;width:100%;display:block;margin-top:6px;border-radius:10px}
+#trial .primary,.answers button{width:100%;color:#20172f;background:#c8aeff;height:45px;border-radius:12px;font-size:15px;font-weight:600}
+#trial .primary,.answers{margin-top:18px}
+#trial .primary:hover,.answers button:hover:not(:disabled){background:#deceff}
+#trial .warn{color:#ffa8bc;font-size:13px;margin-top:8px}
+.roundLabel{font-size:13px;color:var(--accent)}
+.roundLabel span+span{color:#aaa5bf}
+.steps{gap:5px;margin:9px 0 19px}
+.steps i{flex:1;height:4px;border-radius:3px;background:#3c384d}
+.steps i.done{background:#9981ee}.steps i.now{background:#e8d5ff}
+.samples button{border:1px solid #ffffff1a;border-radius:15px;flex-direction:column;flex:1;height:108px;color:#ded8ee;gap:0;background:#ffffff06}
+.samples button:last-child{color:#dbbfff;border-color:#bb9fff57;background:#c3a0ff12}
+.samples button:hover,.samples button.listening{border-color:#c6a3ff;background:#c3a0ff29}
+.samples button strong{font-size:29px;line-height:1.6}
+.samples button small{color:inherit;font-size:12px}.abVolume{white-space:nowrap;font-size:13px;margin:16px 0}
+.result{text-align:center}.result strong{font-size:48px;color:var(--accent)}.result small{font-size:21px}
+#trial .result h3{margin:-4px 0 2px}
+.scoregrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:16px 0}
+.scoregrid span{text-align:center;padding:7px 0;background:#ffffff09;border-radius:8px;font-size:13px}
+.scoregrid .hit{color:#8aded0}.scoregrid .miss{color:#ffa0b8}.scoregrid small{display:block;color:#b5afc8}
+@media(max-width:500px){#test{padding:18px}.samples{gap:8px}.samples button{height:96px}.graphTitle:after{padding-left:8px}}
+
+
+
 </style>
 </head>
 <body>
 <header><div class="headrow">
 <div class="brand"><svg viewBox="0 0 42 40" aria-hidden="true"><defs><linearGradient id="logo"><stop stop-color="#9682ff"/><stop offset="1" stop-color="#f1aaff"/></linearGradient></defs><path d="M3 17v6m7-12v18m7-25v32m7-25v18m7-21v24m7-16v8" fill="none" stroke="url(#logo)" stroke-width="4" stroke-linecap="round"/></svg>SoundLab<span>音质实验室</span></div>
+<div class="modes" role="group" aria-label="试听模式"><button id="normal" aria-pressed="true"><svg class="ChartSpline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16c.5-2 1.5-7 4-7 2 0 2 3 4 3 2.5 0 4.5-5 5-7"/></svg>频谱对比</button><button id="delta" aria-pressed="false"><svg class="AudioLines" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg>差异试听</button><button id="abx" aria-haspopup="dialog"><svg class="Headphones" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>ABX 盲测</button></div>
 <nav><button id="guide" aria-label="试听指南"><svg class="BookOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg><span>试听指南</span></button><button class="upload" id="upload" title="仅在浏览器本地处理，不会上传到服务器"><svg class="Upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>上传音乐</button></nav>
 </div></header>
 <main>
 <section class="player" aria-label="音乐播放器">
-<div class="scene"><canvas id="wave" aria-hidden="true"></canvas><div class="art"><img id="cover" src="covers/moon-tide.webp" alt="当前曲目封面" draggable="false"></div></div>
+<section class="scene" aria-label="六档音质频谱对比">
+  <div class="graphHead"><div class="graphTitle"><svg class="ChartSpline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 16c.5-2 1.5-7 4-7 2 0 2 3 4 3 2.5 0 4.5-5 5-7"/></svg><span id="chartTitle">实时频谱</span><span id="graphState">开场预览</span></div><div id="legend" role="group" aria-label="切换频谱和播放音质"></div></div>
+  <div class="plot"><canvas id="wave" role="img" aria-label="20 Hz 至 20 kHz，纵轴为 dBFS。亮线代表当前音质，淡线代表其他音质。"></canvas><div id="probe" hidden></div></div>
+</section>
 <h1 id="title">Moon Tide</h1>
 <button id="details" title="查看音源信息"><span id="meta">氛围电子   ·   FLAC / 48 kHz / 16 bit</span><svg class="Info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
 <div class="transport">
@@ -142,13 +224,15 @@ main{padding-bottom:24px}
 </section>
 </main>
 <div role="status" id="toast"></div>
+<dialog id="test" aria-labelledby="testTitle"><div class="modalTop"><h2 id="testTitle"><svg class="Headphones" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>ABX 盲测</h2><button id="exitTest" aria-label="退出盲测"><svg class="X" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div id="trial"></div></dialog>
 <dialog id="modal" aria-labelledby="modalTitle"><div class="modalTop"><h2 id="modalTitle"></h2><button id="close" aria-label="关闭"><svg class="X" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div id="content"></div></dialog>
 <input type="file" id="file" hidden accept="audio/*,.flac,.ogg,.m4a,.wav,.mp3,.aac,.opus,.aif,.aiff">
 <div id="drop" hidden>松开以载入本地音乐</div>
 <script id="songs" type="application/json">[{"name":"Moon Tide","style":"氛围电子","duration":60,"img":"covers/moon-tide.webp","format":"FLAC","kbps":794,"rate":48000,"channels":2,"bits":16,"lossless":true,"song":"music/moon-tide/"},{"name":"Amber Hour","style":"钢琴爵士","duration":48,"img":"covers/amber-hour.webp","format":"FLAC","kbps":770,"rate":48000,"channels":2,"bits":16,"lossless":true,"song":"music/amber-hour/"},{"name":"Into the Mist","style":"吉他与弦乐","duration":54,"img":"covers/into-the-mist.webp","format":"FLAC","kbps":723,"rate":48000,"channels":2,"bits":16,"lossless":true,"song":"music/into-the-mist/"}]</script>
-<script src="player-36a6b9ca5b.js" defer></script>
+<script src="player-8cf71483a0.js" defer></script>
 </body>
 </html>
+
 
 <!--
 LAME MP3 encoder, LGPL, https://lame.sourceforge.io/ ; WebAssembly build https://github.com/arseneyr/wasm-media-encoders (0.7.0).
